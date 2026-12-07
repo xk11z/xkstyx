@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>桌面悬浮球</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      /* 窗口本身是 80×80 的方形，这里铺满深色底再配合圆形裁剪，避免出现白色方框 */
+      background: #0a0f1b;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      cursor: grab;
+    }
+    body.dragging { cursor: grabbing; }
+
+    .ball {
+      position: relative;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      cursor: grab;
+      pointer-events: auto;
+      touch-action: none;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .ball:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+    }
+    .ball:active { cursor: grabbing; transform: scale(0.97); }
+
+    .globe {
+      position: absolute;
+      inset: 5px;
+      z-index: 1;
+      border-radius: 50%;
+      overflow: hidden;
+      background-color: #0a0f1b;
+      background-image: url("icons/pluto.png");
+      background-position: center;
+      background-size: cover;
+      box-shadow:
+        inset -4px -4px 8px rgba(0, 0, 0, 0.85),
+        inset 3px 3px 7px rgba(255, 255, 255, 0.2),
+        0 0 10px rgba(56, 189, 248, 0.4);
+      transition: box-shadow 0.2s ease;
+    }
+    .ball:hover .globe {
+      box-shadow:
+        inset -4px -4px 8px rgba(0, 0, 0, 0.85),
+        inset 3px 3px 7px rgba(255, 255, 255, 0.25),
+        0 0 18px rgba(56, 189, 248, 0.95),
+        0 0 26px rgba(56, 189, 248, 0.45);
+    }
+
+    .ring {
+      position: absolute;
+      z-index: 2;
+      border-radius: 50%;
+      pointer-events: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .ring-a {
+      inset: 0;
+      border: 1.4px solid rgba(186, 230, 253, 0.85);
+      transform: rotate(14deg) scaleY(0.42);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+      animation: ring-a-spin 9s linear infinite;
+    }
+    .ring-b {
+      inset: 2px;
+      border: 1px solid rgba(125, 211, 252, 0.6);
+      transform: rotate(-26deg) scaleY(0.42);
+      animation: ring-b-spin 13s linear infinite;
+    }
+    @keyframes ring-a-spin {
+      from { transform: rotate(14deg) scaleY(0.42); }
+      to { transform: rotate(374deg) scaleY(0.42); }
+    }
+    @keyframes ring-b-spin {
+      from { transform: rotate(-26deg) scaleY(0.42); }
+      to { transform: rotate(-386deg) scaleY(0.42); }
+    }
+
+    /* 粒子特效层：铺满整颗球，绘制能量弧、星尘与彗星 */
+    .fx {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      width: 70px;
+      height: 70px;
+      pointer-events: none;
+    }
+    .ball:hover .ring-a {
+      border-color: rgba(224, 242, 254, 1);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.95);
+    }
+    .ball:hover .ring-b { border-color: rgba(186, 230, 253, 0.9); }
+
+    .live-dot {
+      position: absolute;
+      z-index: 4;
+      right: 3px;
+      bottom: 4px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 1.5px solid #0b1220;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.95);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ball" id="ball" title="拖动移动 · 单击回到武器面板 · 右键更多">
+    <span class="globe"></span>
+    <canvas class="fx" id="fx" width="140" height="140" aria-hidden="true"></canvas>
+    <span class="ring ring-a"></span>
+    <span class="ring ring-b"></span>
+    <span class="live-dot"></span>
+  </div>
+  <script>
+    const ball = document.getElementById('ball');
+    const api = () => (window.pywebview && window.pywebview.api) || null;
+    let pressing = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let pendingDx = 0;
+    let pendingDy = 0;
+    let sending = false;
+
+    function flushMove() {
+      const target = api();
+      if (!target || sending) return;
+      if (!pendingDx && !pendingDy) return;
+      const dx = pendingDx;
+      const dy = pendingDy;
+      pendingDx = 0;
+      pendingDy = 0;
+      sending = true;
+      target.move_ball_window(dx, dy)
+        .catch(() => {})
+        .finally(() => {
+          sending = false;
+          flushMove();
+        });
+    }
+
+    function queueMove(dx, dy) {
+      pendingDx += dx;
+      pendingDy += dy;
+      flushMove();
+    }
+
+    ball.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      pressing = true;
+      moved = false;
+      startX = lastX = event.screenX;
+      startY = lastY = event.screenY;
+      pendingDx = 0;
+      pendingDy = 0;
+      try { ball.setPointerCapture(event.pointerId); } catch (error) { /* 忽略不支持捕获的环境 */ }
+    });
+
+    ball.addEventListener('pointermove', event => {
+      if (!pressing) return;
+      const dx = event.screenX - lastX;
+      const dy = event.screenY - lastY;
+      lastX = event.screenX;
+      lastY = event.screenY;
+      if (!moved && Math.hypot(event.screenX - startX, event.screenY - startY) > 3) {
+        moved = true;
+        document.body.classList.add('dragging');
+      }
+      if (moved) queueMove(dx, dy);
+    });
+
+    function finish(event) {
+      if (!pressing) return;
+      pressing = false;
+      document.body.classList.remove('dragging');
+      try { ball.releasePointerCapture(event.pointerId); } catch (error) { /* 忽略 */ }
+      if (!moved) api()?.toggle_main_window();
+    }
+
+    ball.addEventListener('pointerup', finish);
+    ball.addEventListener('pointercancel', () => {
+      pressing = false;
+      moved = false;
+      document.body.classList.remove('dragging');
+    });
+
+    ball.addEventListener('contextmenu', event => {
+      event.preventDefault();
+      pressing = false;
+      api()?.show_ball_menu();
+    });
+
+    // 悬浮球粒子特效：能量弧 + 环绕星尘 + 彗星扫过
+    (function initBallFx() {
+      const canvas = document.getElementById('fx');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const size = 70;
+      const dpr = 2;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cx = size / 2;
+      const cy = size / 2;
+
+      const stars = [];
+      for (let i = 0; i < 22; i++) {
+        stars.push({
+          angle: Math.random() * Math.PI * 2,
+          radius: 18 + Math.random() * 14,
+          speed: (0.35 + Math.random() * 0.9) * (i % 4 === 0 ? -1 : 1),
+          dot: 0.5 + Math.random() * 1.1,
+          phase: Math.random() * Math.PI * 2,
+          pulse: 1.2 + Math.random() * 2.2
+        });
+      }
+
+      let raf = 0;
+      let last = performance.now();
+      let clock = 0;
+
+      function arc(radius, start, span, alpha, width) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, start, start + span);
+        ctx.strokeStyle = `rgba(125, 211, 252, ${alpha})`;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      function frame(now) {
+        const dt = Math.min(64, now - last) / 1000;
+        last = now;
+        clock += dt;
+        ctx.clearRect(0, 0, size, size);
+
+        // 外圈呼吸光
+        const breathe = (Math.sin(clock * 1.6) + 1) / 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 33.5, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.16 + breathe * 0.2})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // 双弧反向旋转
+        arc(30.5, clock * 1.15, Math.PI * 0.62, 0.75, 1.6);
+        arc(30.5, clock * 1.15 + Math.PI, Math.PI * 0.62, 0.42, 1.6);
+        arc(26.5, -clock * 0.85, Math.PI * 0.4, 0.5, 1.1);
+
+        // 环绕星尘（带拖尾与呼吸闪烁）
+        stars.forEach(star => {
+          star.angle += star.speed * dt;
+          star.phase += star.pulse * dt;
+          const twinkle = 0.35 + (Math.sin(star.phase) + 1) * 0.3;
+          const x = cx + Math.cos(star.angle) * star.radius;
+          const y = cy + Math.sin(star.angle) * star.radius * 0.94;
+
+          const prevAngle = star.angle - star.speed * 0.12;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(prevAngle) * star.radius, cy + Math.sin(prevAngle) * star.radius * 0.94);
+          ctx.lineTo(x, y);
+          ctx.strokeStyle = `rgba(186, 230, 253, ${twinkle * 0.35})`;
+          ctx.lineWidth = star.dot * 0.6;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(x, y, star.dot * (0.7 + twinkle * 0.5), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(224, 242, 254, ${twinkle})`;
+          ctx.shadowBlur = 6;
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.95)';
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        });
+
+        // 沿边缘飞行的彗星
+        const comet = clock * 2.2;
+        const hx = cx + Math.cos(comet) * 31;
+        const hy = cy + Math.sin(comet) * 31 * 0.98;
+        const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 7);
+        glow.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        glow.addColorStop(0.35, 'rgba(125, 211, 252, 0.85)');
+        glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.beginPath();
+        ctx.arc(hx, hy, 7, 0, Math.PI * 2);
+        ctx.fillStyle = glow;
+        ctx.fill();
+
+        raf = requestAnimationFrame(frame);
+      }
+
+      function start() {
+        if (!raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(frame);
+        }
+      }
+
+      function stop() {
+        if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      }
+
+      start();
+      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    })();
+  </script>
+</body>
+</html>

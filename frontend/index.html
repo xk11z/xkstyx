@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xkstyx 武器库</title>
+  <link rel="icon" type="image/png" href="icons/brand-sigil.png">
+  <link rel="apple-touch-icon" href="icons/brand-sigil.png">
+  <link href="assets/css/tailwind.css" rel="stylesheet">
+  <link href="assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/styles.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-inter text-dark min-h-screen flex flex-col dark mode-weapons">
+  <!-- 自定义标题栏 -->
+  <div id="custom-titlebar" class="bg-white shadow-sm sticky top-0 z-10 dark flex items-center justify-between px-1 py-1">
+    <canvas class="titlebar-fx" id="titlebar-fx" aria-hidden="true"></canvas>
+    <!-- 标题栏左侧 - Logo和应用名称 -->
+    <div class="brand-lockup flex items-center space-x-2">
+      <img src="icons/brand-sigil.png" alt="武器库标识" class="brand-logo h-6 w-6 rounded-md">
+      <div class="brand-copy">
+        <h1 class="brand-title">xkstyx 武器库</h1>
+        <span class="brand-subtitle">Made by xkllz x AI</span>
+      </div>
+    </div>
+
+    <!-- 内网 / 出口 IP -->
+    <div class="ip-badge" title="内网 IP / 出口 IP">
+      <span class="ip-route"><span class="ip-route-tag">内</span><span class="ip-route-value" id="local-ip">--</span></span>
+      <span class="ip-route"><span class="ip-route-tag">外</span><span class="ip-route-value" id="public-ip">--</span></span>
+    </div>
+
+    <!-- 标题栏中间 - 旋转的冥王星（纯装饰） -->
+    <span class="pluto-chain pluto-chain-left" aria-hidden="true"></span>
+    <span class="pluto-chain pluto-chain-right" aria-hidden="true"></span>
+    <div class="pluto-system" aria-hidden="true">
+      <span class="pluto-flare"></span>
+      <span class="pluto-spark pluto-spark-a"></span>
+      <span class="pluto-spark pluto-spark-b"></span>
+      <span class="pluto-ring"></span>
+      <span class="pluto-orbit"></span>
+      <span class="pluto-globe"></span>
+      <span class="pluto-moon"></span>
+    </div>
+    <!-- 环球影城式环绕文字环 -->
+    <div class="pluto-textring" id="pluto-textring" aria-hidden="true"></div>
+
+    <!-- 标题栏右侧 - 所有按钮 -->
+    <div class="flex items-center space-x-1 ml-auto">
+      <!-- 系统资源占用 -->
+      <div class="sys-stat-box" id="sys-stat-box" title="当前系统资源占用">
+        <div class="sys-stat-row"><span class="sys-stat-key">CPU</span><span class="sys-stat-val" id="sys-cpu">--</span></div>
+        <div class="sys-stat-row"><span class="sys-stat-key">MEM</span><span class="sys-stat-val" id="sys-mem">--</span></div>
+      </div>
+      <!-- 主题切换开关 -->
+      <div class="tooltip-container relative">
+        <div id="theme-toggle-btn" class="theme-toggle relative inline-block w-11 h-6 rounded-full transition-all duration-300 cursor-pointer mx-0">
+          <div class="theme-toggle-knob absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform duration-300 transform translate-x-0 flex items-center justify-center shadow-md">
+            <i class="fas fa-moon text-yellow-400 text-xs"></i>
+          </div>
+        </div>
+        <div class="tooltip top-1/2 transform -translate-y-1/2 -translate-x-1/2 left-1/2">
+          <div class="tooltip-content">切换主题</div>
+        </div>
+      </div>
+      
+      <!-- 导出按钮 -->
+      <div class="tooltip-container relative">
+        <button id="export-btn" class="flex items-center justify-center text-dark-2 hover:text-primary transition-custom text-sm w-8 h-8 mx-0" aria-label="导出配置" title="导出配置">
+          <i class="fas fa-download"></i>
+        </button>
+        <div class="tooltip top-1/2 transform -translate-y-1/2 -translate-x-1/2 left-1/2">
+          <div class="tooltip-content">导出配置</div>
+        </div>
+      </div>
+      
+      <!-- 导入按钮 -->
+      <div class="tooltip-container relative">
+        <button id="import-btn" class="flex items-center justify-center text-dark-2 hover:text-primary transition-custom text-sm w-8 h-8 mx-0" aria-label="导入配置" title="导入配置">
+          <i class="fas fa-upload"></i>
+        </button>
+        <div class="tooltip top-1/2 transform -translate-y-1/2 -translate-x-1/2 left-1/2">
+          <div class="tooltip-content">导入配置</div>
+        </div>
+      </div>
+      
+      <!-- 日志按钮 -->
+      <div class="tooltip-container relative">
+        <button id="notification-center-btn" class="flex items-center justify-center text-dark-2 hover:text-primary transition-custom text-sm w-8 h-8 mx-0">
+          <i class="fas fa-bell"></i>
+          <span id="notification-unread-count" class="hidden">0</span>
+        </button>
+        <div class="tooltip top-1/2 transform -translate-y-1/2 -translate-x-1/2 left-1/2">
+          <div class="tooltip-content">通知记录</div>
+        </div>
+      </div>
+
+      <!-- 资产体检 -->
+      <div class="tooltip-container relative">
+        <button id="diagnostics-btn" class="flex items-center justify-center text-dark-2 hover:text-primary transition-custom text-sm w-8 h-8 mx-0">
+          <i class="fas fa-shield-alt"></i>
+        </button>
+        <div class="tooltip top-1/2 transform -translate-y-1/2 -translate-x-1/2 left-1/2">
+          <div class="tooltip-content">资产体检</div>
+        </div>
+      </div>
+
+      <!-- 日志按钮 -->
+      <div class="tooltip-container relative">
+        <button id="logs-btn" class="flex items-center justify-center text-dark-2 hover:text-primary transition-custom text-sm w-8 h-8 mx-0">
+          <i class="fas fa-list-alt"></i>
+        </button>
+        <div class="tooltip top-1/2 transform -translate-y-1/2 -translate-x-1/2 left-1/2">
+          <div class="tooltip-content">日志中心</div>
+        </div>
+      </div>
+
+      <!-- 设置按钮 -->
+      <div class="tooltip-container relative">
+        <button id="settings-btn" class="flex items-center justify-center text-dark-2 hover:text-primary transition-custom text-sm w-8 h-8 mx-0">
+          <i class="fas fa-cog"></i>
+        </button>
+        <div class="tooltip top-1/2 transform -translate-y-1/2 -translate-x-1/2 left-1/2">
+          <div class="tooltip-content">设置</div>
+        </div>
+      </div>
+      
+      <!-- 分割线 -->
+      <div class="w-px h-6 bg-gray-300 mx-0.5"></div>
+      
+      <!-- 最小化按钮 -->
+      <button id="minimize-btn" class="flex items-center justify-center text-dark-2 hover:bg-light-2 transition-custom w-8 h-8 mx-0">
+        <i class="fas fa-window-minimize text-xs"></i>
+      </button>
+      
+      <!-- 最大化/恢复按钮 -->
+      <button id="maximize-btn" class="flex items-center justify-center text-dark-2 hover:bg-light-2 transition-custom w-8 h-8 mx-0">
+        <i class="fas fa-window-maximize text-xs"></i>
+      </button>
+      
+      <!-- 关闭按钮 -->
+      <button id="close-btn" class="flex items-center justify-center text-dark-2 hover:bg-danger hover:text-white transition-custom w-8 h-8 mx-0">
+        <i class="fas fa-times text-xs"></i>
+      </button>
+    </div>
+  </div>
+
+  <aside id="notification-center" class="hidden" aria-label="通知记录">
+    <div class="notification-center-header"><div><strong>通知记录</strong><span>最近 50 条应用提示</span></div><button id="notification-history-clear">清空</button></div>
+    <div id="notification-history-list"></div>
+    <div id="notification-history-empty"><i class="far fa-bell"></i><span>暂无通知</span></div>
+  </aside>
+
+  <!-- 主内容区 -->
+  <main class="app-shell flex-grow px-2 py-1 pb-0 flex flex-col md:flex-row gap-6">
+    <!-- 左侧边栏 - 分类列表 -->
+    <aside class="workspace-sidebar md:w-64 flex-shrink-0 bg-white rounded-xl shadow-custom p-4 flex flex-col sticky top-6 dark" style="height: calc(100vh - 90px);">
+      <div class="workspace-mode-switcher">
+        <button type="button" class="workspace-identity workspace-mode-tab active" data-workspace-mode="weapons" id="mode-tab-weapons">
+          <div class="workspace-identity-icon">
+            <canvas class="particle-orb" id="particle-orb" width="72" height="72" aria-hidden="true"></canvas>
+            <i class="fas fa-crosshairs workspace-identity-glyph" aria-hidden="true"></i>
+          </div>
+          <div class="workspace-tab-copy">
+            <strong>xkstyx 单兵作战系统</strong>
+            <small>武器资产与运行调度</small>
+          </div>
+          <span class="workspace-status"><i class="fas fa-circle"></i> 就绪</span>
+        </button>
+        <button type="button" class="workspace-identity workspace-mode-tab intel" data-workspace-mode="knowledge" id="mode-tab-knowledge">
+          <div class="workspace-identity-icon intel-icon">
+            <canvas class="particle-intel" id="particle-intel" width="72" height="72" aria-hidden="true"></canvas>
+            <i class="fas fa-shield-alt workspace-identity-glyph" aria-hidden="true"></i>
+          </div>
+          <div class="workspace-tab-copy">
+            <strong>xkstyx 漏洞知识库</strong>
+            <small>漏洞情报与实战笔记</small>
+          </div>
+          <span class="workspace-status"><i class="fas fa-circle"></i> 情报</span>
+        </button>
+        <button type="button" class="workspace-identity workspace-mode-tab reactor" data-workspace-mode="builtin" id="mode-tab-builtin">
+          <div class="workspace-identity-icon reactor-icon">
+            <canvas class="particle-builtin" id="particle-builtin" width="72" height="72" aria-hidden="true"></canvas>
+            <i class="fas fa-bolt workspace-identity-glyph" aria-hidden="true"></i>
+          </div>
+          <div class="workspace-tab-copy">
+            <strong>xkstyx 内置武器</strong>
+            <small>随软件分发的精选工具</small>
+          </div>
+          <span class="workspace-status"><i class="fas fa-circle"></i> 就绪</span>
+        </button>
+      </div>
+
+      <div id="weapons-sidebar-content" class="workspace-mode-panel">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="section-label">导航与分类</h2>
+          <button id="add-category-btn" class="icon-action text-primary hover:text-primary/80 transition-custom" title="新建分类">
+            <i class="fa fa-plus"></i>
+          </button>
+        </div>
+
+        <!-- 分类列表区域单独设置滚动 -->
+        <div class="scroll-container overflow-y-auto flex-grow pr-1">
+          <div id="categories-list" class="space-y-1">
+            <!-- 分类列表将在这里动态生成 -->
+          </div>
+        </div>
+      </div>
+
+      <div id="knowledge-sidebar-content" class="workspace-mode-panel">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="section-label">漏洞知识分类</h2>
+          <button id="add-knowledge-category-btn" class="icon-action text-primary hover:text-primary/80 transition-custom" title="新建知识库分类">
+            <i class="fa fa-plus"></i>
+          </button>
+        </div>
+        <div class="scroll-container overflow-y-auto flex-grow pr-1">
+          <div id="knowledge-categories-list" class="space-y-1">
+            <!-- 知识库分类将在这里动态生成 -->
+          </div>
+        </div>
+      </div>
+
+      <div id="builtin-sidebar-content" class="workspace-mode-panel">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="section-label">功能导航</h2>
+          <span class="text-xs text-light-3">xkinfoscan</span>
+        </div>
+        <div class="builtin-search">
+          <i class="fas fa-search"></i>
+          <input type="text" id="builtin-search-input" placeholder="搜索功能..." autocomplete="off">
+        </div>
+        <div class="builtin-filter-chips">
+          <button type="button" data-builtin-filter="all" class="active">全部功能</button>
+          <button type="button" data-builtin-filter="favorites"><i class="fas fa-star"></i> 已收藏</button>
+        </div>
+        <div class="scroll-container overflow-y-auto flex-grow pr-1">
+          <div id="builtin-categories-list" class="builtin-feature-tree">
+            <!-- 功能导航树将在这里动态生成 -->
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧内容区 - 项目列表 -->
+    <section id="items-section" class="workspace-content flex-grow">
+      <div class="workspace-hero">
+        <div>
+          <span class="hero-eyebrow">OPERATIONS CONSOLE</span>
+          <h2 id="workspace-view-title">武器资产总览</h2>
+          <p id="workspace-view-description">集中管理、快速检索并安全启动您的本地武器。</p>
+        </div>
+        <div class="hero-status-group">
+          <div class="environment-health desktop-ball-health" id="desktop-ball-health" title="点击开启 / 关闭桌面悬浮球">
+            <span class="health-indicator"></span>
+            <div>
+              <small>桌面悬浮球</small>
+              <strong id="desktop-ball-text">未开启</strong>
+            </div>
+          </div>
+          <div class="environment-health mcp-health" id="mcp-health" title="点击打开 AI 接入设置">
+            <span class="health-indicator"></span>
+            <div>
+              <small>MCP 接入</small>
+              <strong id="mcp-health-text">未开启</strong>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </div>
+          <div class="environment-health" id="environment-health" title="点击打开环境设置">
+            <span class="health-indicator"></span>
+            <div>
+              <small>运行环境</small>
+              <strong id="environment-health-text">正在检查</strong>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-grid" aria-label="工作区概览">
+        <div class="metric-card metric-blue"><span class="metric-icon blue"><i class="fas fa-layer-group"></i></span><div><small>武器总数</small><strong id="metric-total">0</strong></div></div>
+        <div class="metric-card metric-violet"><span class="metric-icon violet"><i class="fas fa-sitemap"></i></span><div><small>业务分类</small><strong id="metric-categories">0</strong></div></div>
+        <div class="metric-card metric-amber"><span class="metric-icon amber"><i class="fas fa-star"></i></span><div><small>重点收藏</small><strong id="metric-favorites">0</strong></div></div>
+        <div class="metric-card metric-emerald"><span class="metric-icon emerald"><i class="fas fa-bolt"></i></span><div><small>近期使用</small><strong id="metric-recent">0</strong></div></div>
+      </div>
+
+      <!-- 在项目列表标题旁边添加搜索框 -->
+      <div id="items-header" class="flex justify-between items-center mb-4">
+        <div>
+          <h2 class="content-title">武器资产</h2>
+          <p class="content-subtitle"><span id="visible-items-count">0</span> 个结果 · 拖动卡片可自定义顺序</p>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div class="enterprise-search relative">
+            <input 
+              type="text" 
+              id="search-input" 
+              placeholder="搜索名称、描述、路径或类型..."
+              class="pl-9 pr-4 py-2 rounded-lg border border-light-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom"
+            >
+            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-light-3 search-icon"></i> <!-- 替换为 v5 类名 -->
+            <span id="search-results-count" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-xs text-light-3"></span>
+            <kbd>Ctrl K</kbd>
+          </div>
+          <select id="item-sort-select" class="toolbar-select" title="排序方式">
+            <option value="custom">自定义排序</option>
+            <option value="name-asc">名称 A–Z</option>
+            <option value="usage-desc">使用次数</option>
+            <option value="recent-desc">最近使用</option>
+          </select>
+          <div class="view-switch" role="group" aria-label="视图切换">
+            <button id="grid-view-btn" class="active" title="网格视图"><i class="fas fa-th-large"></i></button>
+            <button id="compact-view-btn" title="紧凑视图"><i class="fas fa-list"></i></button>
+          </div>
+          <button id="add-item-btn" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg flex items-center transition-custom shadow-sm">
+            <i class="fas fa-plus mr-2"></i> 新建武器
+          </button>
+        </div>
+      </div>
+      
+      <!-- 滚动容器 -->
+      <div id="items-scroll-container">
+        <div id="compact-list-header" class="compact-list-header" aria-hidden="true">
+          <span>武器</span>
+          <span>说明与标签</span>
+          <span>最近使用</span>
+          <span>次数</span>
+          <span>操作</span>
+        </div>
+        <!-- 空状态 -->
+        <div id="empty-state" class="hidden flex flex-col items-center justify-center py-16">
+          <div class="w-20 h-20 bg-light-1 rounded-full flex items-center justify-center mb-4">
+            <i class="fas fa-crosshairs text-3xl text-primary/50"></i>
+          </div>
+          <h3 class="text-lg font-medium text-dark-2 mb-4">暂无武器</h3>
+          <button id="empty-add-item-btn" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg flex items-center transition-custom shadow-sm">
+            <i class="fas fa-plus mr-2"></i> 添加武器
+          </button>
+        </div>
+        
+        <!-- 项目网格 -->
+        <div id="items-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
+          <!-- 项目卡片将在这里动态生成 -->
+        </div>
+        <div id="items-load-status" class="items-load-status hidden" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 右侧内容区 - 漏洞知识库 -->
+    <section id="knowledge-section" class="workspace-content knowledge-section flex-grow">
+      <div class="workspace-hero knowledge-hero">
+        <div>
+          <span class="hero-eyebrow">VULNERABILITY INTELLIGENCE</span>
+          <h2 id="knowledge-view-title">漏洞知识库总览</h2>
+          <p id="knowledge-view-description">沉淀实战漏洞挖掘方法、复现步骤与修复建议。</p>
+        </div>
+        <div class="hero-status-group">
+          <div class="environment-health knowledge-health" title="知识库数据保存在本地配置中">
+            <span class="health-indicator"></span>
+            <div>
+              <small>本地存储</small>
+              <strong id="knowledge-save-state">已同步</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-grid" aria-label="知识库概览">
+        <div class="metric-card metric-blue"><span class="metric-icon blue"><i class="fas fa-book-open"></i></span><div><small>漏洞知识库总数</small><strong id="knowledge-metric-total">0</strong></div></div>
+        <div class="metric-card metric-violet"><span class="metric-icon violet"><i class="fas fa-folder-open"></i></span><div><small>漏洞分类</small><strong id="knowledge-metric-categories">0</strong></div></div>
+        <div class="metric-card metric-amber"><span class="metric-icon amber"><i class="fas fa-bookmark"></i></span><div><small>漏洞收藏</small><strong id="knowledge-metric-favorites">0</strong></div></div>
+        <div class="metric-card metric-emerald"><span class="metric-icon emerald"><i class="fas fa-history"></i></span><div><small>近期使用</small><strong id="knowledge-metric-recent">0</strong></div></div>
+      </div>
+
+      <div id="knowledge-header" class="flex justify-between items-center mb-4">
+        <div>
+          <h2 class="content-title" id="knowledge-list-title">全部知识</h2>
+          <p class="content-subtitle"><span id="knowledge-visible-count">0</span> 条知识 · 点击左侧分类查看并编辑</p>
+        </div>
+        <div class="flex items-center knowledge-header-actions">
+          <div class="enterprise-search relative search-container">
+            <input type="text" id="knowledge-search-input" placeholder="搜索标题或正文..." class="pl-9 pr-4 py-2 rounded-lg border border-light-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom">
+            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-light-3 search-icon"></i>
+          </div>
+          <button id="add-knowledge-entry-btn" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg flex items-center transition-custom shadow-sm">
+            <i class="fas fa-plus mr-2"></i> 新建知识
+          </button>
+        </div>
+      </div>
+
+      <div id="knowledge-workspace" class="knowledge-workspace">
+        <div id="knowledge-list-panel" class="knowledge-list-panel">
+          <div id="knowledge-empty" class="knowledge-empty">
+            <i class="fas fa-shield-alt"></i>
+            <strong>暂无知识条目</strong>
+            <p>点击「新建知识」或左上角「+」创建分类后开始记录。</p>
+          </div>
+          <div id="knowledge-entry-list" class="knowledge-entry-list"></div>
+        </div>
+
+        <div id="knowledge-editor-panel" class="knowledge-editor-panel">
+          <div class="knowledge-editor-toolbar">
+            <button id="knowledge-back-btn" class="knowledge-ghost-btn" type="button">
+              <i class="fas fa-arrow-left"></i> 返回列表
+            </button>
+            <div class="knowledge-editor-actions">
+              <button id="knowledge-edit-btn" class="knowledge-icon-btn" type="button" title="编辑这篇知识" aria-label="编辑">
+                <i class="fas fa-pen"></i>
+              </button>
+              <button id="knowledge-favorite-btn" class="knowledge-ghost-btn" type="button">
+                <i class="far fa-star"></i> 收藏
+              </button>
+              <button id="knowledge-delete-btn" class="knowledge-ghost-btn danger" type="button">
+                <i class="fas fa-trash-alt"></i> 删除
+              </button>
+              <button id="knowledge-save-btn" class="knowledge-save-btn" type="button">
+                <i class="fas fa-save"></i> 保存
+              </button>
+            </div>
+          </div>
+          <div class="knowledge-editor-meta">
+            <select id="knowledge-entry-category" class="toolbar-select" title="所属分类"></select>
+            <span id="knowledge-entry-category-view" class="knowledge-meta-chip">未分类</span>
+            <span id="knowledge-entry-updated">未保存</span>
+          </div>
+          <article id="knowledge-entry-view" class="knowledge-article">
+            <h3 id="knowledge-entry-title-view" class="knowledge-article-title"></h3>
+            <div id="knowledge-entry-content-view" class="knowledge-article-content"></div>
+            <div id="knowledge-entry-empty-view" class="knowledge-article-empty">暂无内容，点击右上角的编辑图标开始记录。</div>
+          </article>
+          <input id="knowledge-entry-title" class="knowledge-title-input" type="text" placeholder="漏洞名称，例如：实战 SSRF 寻找方法">
+          <textarea id="knowledge-entry-content" class="knowledge-content-input" placeholder="记录漏洞原理、寻找方法、复现步骤、利用链与修复建议..."></textarea>
+          <div class="knowledge-editor-hint">支持 Ctrl + S 快速保存 · 内容仅保存在本地</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="builtin-section" class="workspace-content builtin-section flex-grow">
+      <div class="workspace-hero builtin-hero">
+        <div>
+          <span class="hero-eyebrow">BUILT-IN ARSENAL</span>
+          <h2 id="builtin-view-title">内置武器库</h2>
+          <p id="builtin-view-description">选择左侧功能模块，配置参数后由原生引擎执行。</p>
+        </div>
+        <div class="hero-status-group">
+          <button type="button" class="environment-health builtin-config-health" id="builtin-config-toggle" title="打开内置武器库全局配置">
+            <span class="health-indicator"></span>
+            <strong>全局配置</strong>
+          </button>
+          <div class="environment-health builtin-health" title="工具随软件分发，位于 exe 同目录 builtin 文件夹">
+            <span class="health-indicator"></span>
+            <div>
+              <small>内置目录</small>
+              <strong id="builtin-save-state">已就绪</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="builtin-console" class="builtin-console">
+        <!-- 功能操作台由 JS 渲染 -->
+      </div>
+    </section>
+  </main>
+
+  <!-- 内置武器库全局配置弹窗 -->
+  <div id="builtin-config-modal" class="knowledge-modal hidden">
+    <div class="knowledge-modal-dialog builtin-config-dialog">
+      <div class="knowledge-modal-head">
+        <strong>全局配置</strong>
+        <button type="button" class="modal-close-btn" data-builtin-config-cancel><i class="fas fa-times"></i></button>
+      </div>
+      <div class="builtin-config-list">
+        <label class="builtin-config-item" for="builtin-config-save">
+          <input type="checkbox" id="builtin-config-save" checked>
+          <div>
+            <strong>保存结果</strong>
+            <small>关闭后仅在界面展示结果，不写出 CSV 或文本文件。</small>
+          </div>
+        </label>
+        <div class="builtin-config-item builtin-config-proxy">
+          <label class="builtin-config-check" for="builtin-config-proxy-enabled">
+            <input type="checkbox" id="builtin-config-proxy-enabled">
+            <div>
+              <strong>代理</strong>
+              <small>开启后内置工具的 HTTP(S) 请求经代理发送；端口探测、DNS 解析等原始连接仍直连。</small>
+            </div>
+          </label>
+          <input id="builtin-config-proxy-url" class="builtin-config-input" type="text"
+                 placeholder="http://127.0.0.1:8080 或 socks5://127.0.0.1:1080">
+        </div>
+      </div>
+      <div class="knowledge-modal-actions">
+        <button type="button" class="knowledge-ghost-btn" data-builtin-config-cancel>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 知识库分类编辑弹窗 -->
+  <div id="knowledge-category-modal" class="knowledge-modal hidden">
+    <div class="knowledge-modal-dialog">
+      <div class="knowledge-modal-head">
+        <strong id="knowledge-category-modal-title">新建知识分类</strong>
+        <button type="button" class="modal-close-btn" data-knowledge-category-cancel><i class="fas fa-times"></i></button>
+      </div>
+      <label class="knowledge-modal-label" for="knowledge-category-name">分类名称</label>
+      <input id="knowledge-category-name" type="text" maxlength="40" placeholder="例如：实战 SSRF 寻找方法">
+      <div class="knowledge-modal-actions">
+        <button type="button" class="knowledge-ghost-btn" data-knowledge-category-cancel>取消</button>
+        <button type="button" id="knowledge-category-confirm" class="knowledge-save-btn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 知识库删除确认弹窗 -->
+  <div id="knowledge-confirm-modal" class="knowledge-modal hidden">
+    <div class="knowledge-modal-dialog">
+      <div class="knowledge-modal-head">
+        <strong>确认操作</strong>
+        <button type="button" class="modal-close-btn" data-knowledge-confirm-cancel><i class="fas fa-times"></i></button>
+      </div>
+      <p id="knowledge-confirm-message" class="knowledge-confirm-message"></p>
+      <div class="knowledge-modal-actions">
+        <button type="button" class="knowledge-ghost-btn" data-knowledge-confirm-cancel>取消</button>
+        <button type="button" id="knowledge-confirm-ok" class="knowledge-save-btn danger">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通知组件 -->
+  <div id="notification" class="fixed bg-white rounded-lg shadow-lg p-4 flex items-center max-w-sm z-50" role="status" aria-live="polite" aria-atomic="true">
+    <div id="notification-icon" class="mr-3 text-xl flex-shrink-0"></div>
+    <div class="flex-grow min-w-0">
+      <div class="notification-heading">
+        <h3 id="notification-title" class="font-medium text-dark"></h3>
+        <span id="notification-repeat" class="hidden" aria-label="重复通知次数"></span>
+      </div>
+      <p id="notification-message" class="text-sm text-dark-2 mt-1"></p>
+    </div>
+    <button id="notification-log-btn" class="ml-2 text-light-3 hover:text-primary p-1 rounded-full hover:bg-light-1 flex-shrink-0" title="打开日志中心">
+      <i class="fa fa-file-alt text-sm"></i>
+    </button>
+    <button onclick="hideNotification()" class="modal-close-btn ml-2" title="关闭通知">
+      <i class="fa fa-times text-sm"></i>
+    </button>
+    <span id="notification-progress" aria-hidden="true"></span>
+  </div>
+
+  <!-- 工具资产体检 -->
+  <div id="diagnostics-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="diagnostics-dialog" role="dialog" aria-modal="true" aria-labelledby="diagnostics-title">
+      <div class="diagnostics-header">
+        <div>
+          <span class="settings-eyebrow">ASSET HEALTH CHECK</span>
+          <h3 id="diagnostics-title">武器资产体检</h3>
+          <p>批量检查路径、运行环境、启动参数与 Java 兼容性</p>
+        </div>
+        <button id="diagnostics-close" class="modal-close-btn" title="关闭"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="diagnostics-metrics">
+        <div><span>检查总数</span><strong id="diagnostics-total">0</strong></div>
+        <div class="healthy"><span>配置正常</span><strong id="diagnostics-healthy">0</strong></div>
+        <div class="warning"><span>需要关注</span><strong id="diagnostics-warning">0</strong></div>
+        <div class="error"><span>配置异常</span><strong id="diagnostics-error">0</strong></div>
+      </div>
+      <div class="diagnostics-toolbar">
+        <div class="diagnostics-filters">
+          <button class="active" data-diagnostic-filter="ALL">全部</button>
+          <button data-diagnostic-filter="ISSUES">仅看异常</button>
+        </div>
+        <div class="diagnostics-actions">
+          <button id="diagnostics-fix" class="diagnostics-fix" disabled><i class="fas fa-magic"></i> 一键修复 <span id="diagnostics-fix-count"></span></button>
+          <button id="diagnostics-copy"><i class="fas fa-copy"></i> 复制报告</button>
+          <button id="diagnostics-recheck" disabled><i class="fas fa-redo-alt"></i> 复查异常项 <span id="diagnostics-issue-count"></span></button>
+          <button id="diagnostics-run"><i class="fas fa-search"></i> 全量体检</button>
+        </div>
+      </div>
+      <div id="diagnostics-list" class="diagnostics-list"></div>
+      <div id="diagnostics-empty" class="diagnostics-empty hidden"><i class="fas fa-check-circle"></i><strong>没有发现配置异常</strong><span>当前武器资产均可通过基础启动检查</span></div>
+      <div class="diagnostics-footer"><span id="diagnostics-status">尚未开始检查</span><button id="diagnostics-done">完成</button></div>
+    </div>
+  </div>
+
+  <!-- 日志中心 -->
+  <div id="logs-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="logs-dialog bg-white w-full flex flex-col">
+      <div class="logs-header">
+        <div>
+          <span class="settings-eyebrow">DIAGNOSTICS CENTER</span>
+          <h3>运行与错误日志</h3>
+          <p>集中查看应用运行状态和故障诊断信息</p>
+        </div>
+        <button id="logs-close-btn" class="modal-close-btn" title="关闭"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="logs-toolbar">
+        <div class="logs-filter" role="tablist">
+          <button class="active" data-log-level="ALL"><i class="fas fa-stream"></i> 全部日志 <span id="all-log-count">0</span></button>
+          <button data-log-level="INFO"><i class="fas fa-play-circle"></i> 运行日志 <span id="info-log-count">0</span></button>
+          <button data-log-level="WARN"><i class="fas fa-exclamation-triangle"></i> 警告日志 <span id="warn-log-count">0</span></button>
+          <button data-log-level="ERROR"><i class="fas fa-exclamation-circle"></i> 错误日志 <span id="error-log-count">0</span></button>
+        </div>
+        <div class="logs-search"><i class="fas fa-search"></i><input id="logs-search-input" type="search" placeholder="搜索武器、状态或错误详情"></div>
+        <div class="logs-actions">
+          <button id="logs-refresh-btn" title="刷新"><i class="fas fa-sync-alt"></i></button>
+          <button id="logs-copy-btn" title="复制当前日志"><i class="fas fa-copy"></i></button>
+          <button id="logs-folder-btn" title="打开日志目录"><i class="fas fa-folder-open"></i></button>
+          <button id="logs-clear-btn" class="danger" title="清空全部日志"><i class="fas fa-trash-alt"></i></button>
+        </div>
+      </div>
+      <div class="logs-table-header"><span>级别</span><span>时间</span><span>事件详情</span></div>
+      <div id="logs-list" class="logs-list"></div>
+      <div id="logs-empty" class="logs-empty hidden"><i class="fas fa-clipboard-check"></i><strong>暂无日志</strong><span>当前筛选条件下没有诊断记录</span></div>
+      <div class="logs-footer"><span><i class="fas fa-shield-alt"></i> 日志仅保存在本机</span><span id="logs-status">显示最近 300 条记录</span></div>
+    </div>
+  </div>
+
+  <div id="logs-clear-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div class="logs-clear-dialog" role="alertdialog" aria-modal="true" aria-labelledby="logs-clear-title">
+      <span class="logs-clear-icon"><i class="fas fa-trash-alt"></i></span>
+      <h3 id="logs-clear-title">清空全部日志？</h3>
+      <p>运行日志与错误日志将被永久删除，此操作无法撤销。</p>
+      <div>
+        <button id="logs-clear-cancel" type="button">取消</button>
+        <button id="logs-clear-confirm" type="button">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加/编辑分类模态框 -->
+  <div id="category-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-lg max-w-md w-full max-h-[90vh] flex flex-col transform transition-all" style="min-width: 300px;">
+      <!-- 固定的标题栏 -->
+      <div class="flex justify-between items-center p-6 border-b border-light-2">
+        <h3 id="category-modal-title" class="text-lg font-semibold">添加分类</h3>
+        <button onclick="document.getElementById('category-modal').classList.add('hidden')" class="modal-close-btn text-light-3 hover:text-dark-2 transition-custom">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      
+      <!-- 可滚动的内容区域 -->
+      <div class="flex-grow overflow-y-auto p-6">
+        <form id="category-form">
+          <input type="hidden" id="category-id">
+          
+          <div class="mb-4">
+            <label for="category-name" class="block text-sm font-medium text-dark-2 mb-1">分类名称</label>
+            <input type="text" id="category-name" class="w-full px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom" placeholder="输入分类名称">
+            <p id="category-name-error" class="text-danger text-xs mt-1 hidden">请输入分类名称</p>
+            <p id="category-name-duplicate-error" class="text-danger text-xs mt-1 hidden">分类名称已存在</p>
+          </div>
+          
+          <div class="mb-4">
+            <label for="category-icon" class="block text-sm font-medium text-dark-2 mb-1">图标</label>
+            <div class="relative">
+              <input type="text" id="category-icon" class="w-full px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom pl-9" placeholder="fa-folder">
+              <div class="absolute left-3 top-1/2 transform -translate-y-1/2 text-dark-2">
+                <i id="category-icon-preview" class="fa fa-folder"></i>
+              </div>
+            </div>
+            <p class="text-xs text-light-3 mt-1">查看所有图标: <a href="https://fontawesome.com/" target="_blank" class="text-primary hover:underline">Font Awesome 图标库</a></p>
+          </div>
+        </form>
+      </div>
+      
+      <!-- 固定的底部按钮区域 -->
+      <div class="border-t border-light-2 p-3">
+        <div class="flex justify-end space-x-3">
+          <button type="button" onclick="document.getElementById('category-modal').classList.add('hidden')" class="px-4 py-2 border border-light-2 rounded-lg hover:bg-light-1 transition-custom">取消</button>
+          <button type="submit" form="category-form" class="px-4 py-2 bg-primary text-white rounded-lg transition-custom">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加/编辑项目模态框 -->
+  <div id="item-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="item-modal-dialog bg-white rounded-xl shadow-lg max-w-md w-full max-h-[90vh] flex flex-col transform transition-all" style="min-width: 300px;">
+      <!-- 固定的标题栏 -->
+      <div class="item-modal-header flex justify-between items-center p-6 border-b border-light-2">
+        <h3 id="item-modal-title" class="text-lg font-semibold">添加武器</h3>
+        <button onclick="document.getElementById('item-modal').classList.add('hidden')" class="modal-close-btn text-light-3 hover:text-dark-2 transition-custom">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      
+      <!-- 可滚动的内容区域 -->
+      <div class="item-modal-body flex-grow overflow-y-auto p-6">
+        <form id="item-form">
+          <input type="hidden" id="item-id">
+          
+          <div class="mb-4">
+            <label for="item-name" class="block text-sm font-medium text-dark-2 mb-1">武器名称</label>
+            <input type="text" id="item-name" class="w-full px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom" placeholder="输入武器名称">
+            <p id="item-name-error" class="text-danger text-xs mt-1 hidden">请输入武器名称</p>
+          </div>
+          
+          <!-- 在项目表单中添加终端选项 -->
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">武器类型</label>
+            <select id="item-type" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary">
+              <option value="command">命令行</option>
+              <option value="application">应用程序</option>
+              <option value="python">Python</option>
+              <option value="java">Java</option>
+              <option value="file">文件</option>
+              <option value="folder">文件夹</option>
+              <option value="url">URL</option>
+            </select>
+          </div>
+
+          <!-- 命令类型专用选项 -->
+          <div id="run-in-terminal-option" class="mb-4 hidden">
+            <label class="flex items-center">
+              <input type="checkbox" id="run-in-terminal">
+              <span class="ml-2 text-sm text-gray-700">在终端中打开</span>
+            </label>
+          </div>
+          
+          <div class="mb-4">
+            <label for="item-command" class="block text-sm font-medium text-dark-2 mb-1">命令/路径</label>
+            <div id="item-command-container" class="flex space-x-2">
+              <input type="text" id="item-command-input" class="flex-grow px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom" placeholder="输入命令或路径">
+              <textarea id="item-command-textarea" rows="3" class="flex-grow px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom resize-none hidden" placeholder="输入命令，每行一条"></textarea>
+              <button type="button" onclick="browseItemPath()" class="px-3 py-2 border border-light-2 rounded-lg hover:bg-light-1 transition-custom flex-shrink-0">
+                <i class="fas fa-folder-open"></i>
+              </button>
+            </div>
+            <p id="command-help-text" class="text-xs text-light-3 mt-1 hidden">命令行类型每行输入一条命令</p>
+            <p id="item-command-error" class="text-danger text-xs mt-1 hidden">请输入命令或路径</p>
+          </div>
+          
+          <!-- Java 环境选择 -->
+          <div id="java-environment-option" class="mb-4 hidden">
+            <label for="item-java-environment" class="block text-sm font-medium text-dark-2 mb-1">Java 环境</label>
+            <select id="item-java-environment" class="w-full px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom">
+              <!-- Java 环境选项将在这里动态生成 -->
+            </select>
+          </div>
+          
+          <!-- 启动参数 -->
+          <div id="launch-params-container" class="mb-4 hidden">
+            <label for="item-launch-params" class="block text-sm font-medium text-dark-2 mb-1">启动参数</label>
+              <input type="text" id="item-launch-params" class="w-full px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom" placeholder="输入启动参数（可选）">
+            <p class="text-xs text-light-3 mt-1">可直接填写参数；路径中可以使用下方两个便携变量</p>
+          </div>
+
+          <div class="variable-reference mb-4">
+            <div class="variable-reference-title"><i class="fas fa-code mr-1"></i> 便携路径变量（无需额外定义）</div>
+            <div class="variable-reference-grid">
+              <div><code>${TOOLS_ROOT}</code><span>Tools 武器目录</span><b>示例：${TOOLS_ROOT}\ScanTools\nuclei.exe</b></div>
+              <div><code>${TOOLKIT_ROOT}</code><span>整个武器库根目录</span><b>示例：${TOOLKIT_ROOT}\Tools\ScanTools\TscanPlus\TscanPlus.exe</b></div>
+            </div>
+            <p class="variable-reference-note"><i class="fas fa-info-circle"></i> 通过文件选择器添加 Tools 内的程序时会自动转换，通常不需要手写变量。</p>
+          </div>
+          
+          <!-- Java 程序参数输入 -->
+          <div id="java-program-params-container" class="mb-4 hidden">
+            <label for="item-java-program-params" class="block text-sm font-medium text-dark-2 mb-1">Java 程序参数</label>
+            <input type="text" id="item-java-program-params" class="w-full px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom" placeholder="-hh">
+          </div>
+          
+          <div class="mb-4">
+            <label for="item-category" class="block text-sm font-medium text-dark-2 mb-1">所属分类</label>
+            <select id="item-category" class="w-full px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom">
+
+              <!-- 分类选项将在这里动态生成 -->
+            </select>
+          </div>
+          
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-dark-2 mb-1">图标</label>
+            
+            <!-- 图标类型切换标签 -->
+            <div class="flex space-x-2 mb-2">
+              <button type="button" id="icon-type-fa" class="flex-1 px-3 py-1.5 text-sm rounded-lg bg-primary text-white transition-custom" onclick="switchIconType('fa')">
+                <i class="fas fa-icons mr-1"></i> Font Awesome
+              </button>
+              <button type="button" id="icon-type-image" class="flex-1 px-3 py-1.5 text-sm rounded-lg border border-light-2 custom-hover transition-custom" onclick="switchIconType('image')">
+                <i class="fas fa-image mr-1"></i> 选择图片
+              </button>
+            </div>
+            
+            <!-- Font Awesome 图标输入 -->
+            <div id="fa-icon-section" class="relative">
+              <input type="text" id="item-icon" class="w-full px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom pl-9" placeholder="fa-terminal">
+              <div class="absolute left-3 top-1/2 transform -translate-y-1/2 text-dark-2">
+                <i id="item-icon-preview" class="fa fa-terminal"></i>
+              </div>
+            </div>
+            
+            <!-- 图片选择区域 -->
+            <div id="image-icon-section" class="hidden">
+              <div id="icon-image-dropzone" class="border-2 border-dashed border-light-2 rounded-lg p-4 text-center hover:border-primary transition-custom cursor-pointer" onclick="document.getElementById('icon-image-input').click()">
+                <input type="file" id="icon-image-input" class="hidden" accept="image/*" onchange="handleIconImageUpload(event)">
+                <div id="icon-image-preview-container" class="hidden mb-2">
+                  <img id="icon-image-preview" class="w-16 h-16 mx-auto object-contain rounded-lg" src="" alt="图标预览">
+                  <button type="button" onclick="event.stopPropagation(); removeIconImage()" class="text-xs text-danger mt-1 hover:underline">移除图片</button>
+                </div>
+                <div id="icon-image-placeholder">
+                  <i class="fas fa-folder-open text-2xl text-light-3 mb-2"></i>
+                  <p class="text-sm text-light-3">点击浏览选择图片</p>
+                  <p class="text-xs text-light-3 mt-1">支持 ICO、PNG、JPG、SVG（建议 64x64）</p>
+                </div>
+              </div>
+              <input type="text" id="item-image-path" class="hidden" placeholder="">
+            </div>
+            
+            <p id="fa-icon-help" class="text-xs text-light-3 mt-1">查看所有图标: <a href="https://fontawesome.com/" target="_blank" class="text-primary hover:underline">Font Awesome 图标库</a></p>
+            <p id="image-icon-help" class="text-xs text-light-3 mt-1 hidden">支持 ICO、PNG、JPG、SVG 格式，建议使用正方形图片</p>
+          </div>
+          
+          <div id="description-container" class="mb-4">
+            <label for="item-description" class="block text-sm font-medium text-dark-2 mb-1">武器描述</label>
+            <input type="text" id="item-description" class="w-full px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom" placeholder="输入武器描述（可选）">
+          </div>
+
+          <div class="mb-4">
+            <label for="item-tags" class="block text-sm font-medium text-dark-2 mb-1">武器标签</label>
+            <input type="text" id="item-tags" class="w-full px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom" placeholder="例如：Web、代理、内网（逗号分隔）">
+            <p class="text-xs text-light-3 mt-1">标签可用于搜索，一个武器最多保存 10 个标签</p>
+          </div>
+        </form>
+      </div>
+      
+      <!-- 固定的底部按钮区域 -->
+      <div class="item-modal-footer border-t border-light-2 p-3">
+        <div class="flex justify-end space-x-3">
+          <button type="button" id="item-modal-close" class="px-4 py-2 border border-light-2 rounded-lg hover:bg-light-1 transition-custom">取消</button>
+          <button type="submit" id="item-submit-btn" form="item-form" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-custom">添加武器</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 删除确认模态框 -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" style="z-index: 100;">
+    <div class="bg-white rounded-xl shadow-lg max-w-md w-full max-h-[90vh] flex flex-col transform transition-all" style="min-width: 300px;">
+      <!-- 可滚动的内容区域 -->
+      <div class="flex-grow overflow-y-auto p-6">
+        <div class="text-center mb-4">
+          <div class="w-12 h-12 bg-danger/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i class="fa fa-exclamation-triangle text-danger text-xl"></i>
+          </div>
+          <h3 id="confirm-title" class="text-lg font-semibold">确认删除</h3>
+          <p id="confirm-message" class="text-dark-2 mt-2">你确定要删除这个武器吗？</p>
+        </div>
+      </div>
+      
+      <!-- 固定的底部按钮区域 -->
+      <div class="border-t border-light-2 p-3">
+        <div class="flex justify-center space-x-3">
+          <button id="confirm-cancel-btn" class="px-4 py-2 border border-light-2 rounded-lg hover:bg-light-1 transition-custom">取消</button>
+          <button id="confirm-ok-btn" class="px-4 py-2 bg-danger text-white rounded-lg hover:bg-danger/90 transition-custom">确认删除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- 关闭确认模态框 -->
+  <div id="close-confirm-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" style="z-index: 100;">
+    <div class="bg-white rounded-xl shadow-lg max-w-md w-full max-h-[90vh] flex flex-col transform transition-all" style="min-width: 300px;">
+      <!-- 可滚动的内容区域 -->
+      <div class="flex-grow overflow-y-auto p-6">
+        <div class="text-center mb-4">
+          <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i class="fa fa-question-circle text-primary text-xl"></i>
+          </div>
+          <h3 class="text-lg font-semibold">退出确认</h3>
+          <p class="text-dark-2 mt-2">请选择操作</p>
+        </div>
+        <label class="close-remember-option">
+          <input type="checkbox" id="close-minimize-choice">
+          <span>最小化至悬浮球</span>
+        </label>
+      </div>
+      
+      <!-- 固定的底部按钮区域 -->
+      <div class="border-t border-light-2 p-3">
+        <div class="flex justify-center space-x-3">
+          <button id="close-confirm-quit" class="px-6 py-2 bg-danger text-white rounded-lg hover:bg-danger/90 transition-custom">退出程序</button>
+          <button id="close-confirm-cancel" class="px-6 py-2 border border-light-2 rounded-lg hover:bg-light-1 transition-custom">取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置模态框 -->
+  <div id="settings-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="settings-dialog bg-white rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] flex flex-col transform transition-all">
+      <!-- 固定的标题栏 -->
+      <div class="settings-header flex justify-between items-center p-6 border-b border-light-2">
+        <div>
+          <span class="settings-eyebrow">WORKSPACE PREFERENCES</span>
+          <h3 class="text-lg font-semibold">工作区设置</h3>
+          <p>管理个性化、窗口行为与武器运行环境</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="modal-close-btn text-light-3 hover:text-dark-2 transition-custom">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      
+      <!-- 可滚动的内容区域 -->
+      <div class="settings-body flex-grow overflow-y-auto p-6">
+        <nav class="settings-nav" aria-label="设置导航">
+          <button type="button" class="active" data-settings-target="appearance"><i class="fas fa-palette"></i><span>个性化</span></button>
+          <button type="button" data-settings-target="window"><i class="fas fa-window-maximize"></i><span>窗口行为</span></button>
+          <button type="button" data-settings-target="environment"><i class="fas fa-code"></i><span>运行环境</span></button>
+          <button type="button" data-settings-target="mcp"><i class="fas fa-robot"></i><span>AI 接入</span></button>
+          <button type="button" data-settings-target="backup"><i class="fas fa-database"></i><span>备份恢复</span></button>
+          <button type="button" data-settings-target="about"><i class="fas fa-circle-info"></i><span>关于</span></button>
+        </nav>
+        <div class="settings-panels">
+        <!-- 个性化设置 -->
+        <div class="settings-section active mb-6" data-settings-section="appearance">
+          <h4 class="text-md font-medium text-dark mb-3 flex items-center">
+            <i class="fas fa-palette mr-2 text-primary"></i> 个性化
+          </h4>
+          
+          <!-- 主题颜色选择 -->
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-dark-2 mb-2">主题颜色</label>
+            <div class="flex space-x-3">
+              <button onclick="setThemeColor('#165DFF')" class="color-option w-10 h-10 rounded-full bg-[#165DFF] ring-2 ring-offset-2 ring-[#165DFF] hover:scale-110 transition-transform" title="蓝色">
+                <i class="fas fa-check text-white opacity-0"></i>
+              </button>
+              <button onclick="setThemeColor('#10B981')" class="color-option w-10 h-10 rounded-full bg-[#10B981] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition-transform" title="绿色">
+                <i class="fas fa-check text-white opacity-0"></i>
+              </button>
+              <button onclick="setThemeColor('#F59E0B')" class="color-option w-10 h-10 rounded-full bg-[#F59E0B] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition-transform" title="橙色">
+                <i class="fas fa-check text-white opacity-0"></i>
+              </button>
+              <button onclick="setThemeColor('#EF4444')" class="color-option w-10 h-10 rounded-full bg-[#EF4444] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition-transform" title="红色">
+                <i class="fas fa-check text-white opacity-0"></i>
+              </button>
+              <button onclick="setThemeColor('#8B5CF6')" class="color-option w-10 h-10 rounded-full bg-[#8B5CF6] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition-transform" title="紫色">
+                <i class="fas fa-check text-white opacity-0"></i>
+              </button>
+              <button onclick="setThemeColor('#EC4899')" class="color-option w-10 h-10 rounded-full bg-[#EC4899] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition-transform" title="粉色">
+                <i class="fas fa-check text-white opacity-0"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- 个性化：字体 / 图标 / 间距 -->
+          <div class="personalize-grid">
+            <div class="personalize-row">
+              <div class="personalize-label">
+                <span>字体大小</span>
+                <p>影响界面文字与整体排版</p>
+              </div>
+              <div class="segmented-control" data-personalize="fontSize">
+                <button type="button" data-value="small">小</button>
+                <button type="button" data-value="normal">标准</button>
+                <button type="button" data-value="large">大</button>
+              </div>
+            </div>
+
+            <div class="personalize-row">
+              <div class="personalize-label">
+                <span>图标大小</span>
+                <p>调整武器卡片图标尺寸</p>
+              </div>
+              <div class="segmented-control" data-personalize="iconSize">
+                <button type="button" data-value="small">小</button>
+                <button type="button" data-value="normal">标准</button>
+                <button type="button" data-value="large">大</button>
+              </div>
+            </div>
+
+            <div class="personalize-row">
+              <div class="personalize-label">
+                <span>元素间距</span>
+                <p>控制卡片与列表的疏密程度</p>
+              </div>
+              <div class="segmented-control" data-personalize="spacing">
+                <button type="button" data-value="compact">紧凑</button>
+                <button type="button" data-value="normal">标准</button>
+                <button type="button" data-value="loose">宽松</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 窗口设置 -->
+        <div class="settings-section mb-6" data-settings-section="window">
+          <h4 class="text-md font-medium text-dark mb-3 flex items-center">
+            <i class="fas fa-window-maximize mr-2 text-primary"></i> 窗口设置
+          </h4>
+          
+          <!-- 关闭窗口行为设置 -->
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-dark-2 mb-2">关闭窗口行为</label>
+            <div class="close-behavior-options space-y-2">
+              <label class="flex items-center">
+                <input type="radio" id="close-behavior-close" name="close-behavior" value="close">
+                <span class="settings-radio-indicator" aria-hidden="true"></span>
+                <span class="text-sm text-dark">直接关闭</span>
+              </label>
+              <label class="flex items-center">
+                <input type="radio" id="close-behavior-minimize" name="close-behavior" value="minimize">
+                <span class="settings-radio-indicator" aria-hidden="true"></span>
+                <span class="text-sm text-dark">最小化到桌面悬浮球</span>
+              </label>
+              <label class="flex items-center">
+                <input type="radio" id="close-behavior-ask" name="close-behavior" value="ask">
+                <span class="settings-radio-indicator" aria-hidden="true"></span>
+                <span class="text-sm text-dark">每次询问</span>
+              </label>
+            </div>
+          </div>
+          
+          <!-- 运行程序后自动最小化设置 -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between">
+              <label for="auto-minimize" class="block text-sm font-medium text-dark-2">运行程序卡片后自动最小化</label>
+              <input type="checkbox" id="auto-minimize" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded transition-custom">
+            </div>
+          </div>
+
+          <div class="initial-sidebar-view-setting">
+            <div>
+              <label for="initial-sidebar-view">启动时左侧菜单焦点</label>
+              <p>下次启动时默认打开并高亮对应的武器视图</p>
+            </div>
+            <select id="initial-sidebar-view">
+              <option value="all">全部武器</option>
+              <option value="recent">最近使用</option>
+            </select>
+          </div>
+
+          <div class="startup-diagnostics-setting">
+            <div class="startup-diagnostics-copy">
+              <span><i class="fas fa-stethoscope"></i></span>
+              <div><label for="auto-diagnostics-startup">启动时自动体检</label><p>每次启动仅检查一次；关闭后仍可从顶部手动体检。</p></div>
+            </div>
+            <input type="checkbox" id="auto-diagnostics-startup" checked aria-label="启动时自动体检">
+          </div>
+
+          <div class="window-size-setting">
+            <div>
+              <label>初始窗口大小</label>
+              <p>当前窗口 <strong id="current-window-size">读取中...</strong>，下次启动时应用保存的尺寸</p>
+            </div>
+            <button id="save-current-window-size" type="button"><i class="fas fa-expand-alt"></i> 保存当前大小</button>
+          </div>
+
+          <div class="notification-level-setting">
+            <div><label for="notification-level">通知提示级别</label><p>通知记录仍会保留，您可以减少非关键弹窗。</p></div>
+            <select id="notification-level"><option value="all">全部提示</option><option value="important">仅警告和错误</option></select>
+          </div>
+
+          <div class="hotkey-setting">
+            <div class="hotkey-setting-heading">
+              <div>
+                <label for="show-window-hotkey">快速显示主窗口</label>
+                <p>Python 版本暂未启用全局快捷键，此配置会被保留</p>
+              </div>
+              <span><i class="fas fa-keyboard"></i> 待启用</span>
+            </div>
+            <div class="hotkey-input-row">
+              <div class="hotkey-input-wrap">
+                <i class="fas fa-keyboard"></i>
+                <input id="show-window-hotkey" type="text" value="Ctrl+Shift+H" readonly autocomplete="off" aria-describedby="show-window-hotkey-help">
+              </div>
+              <button id="reset-show-window-hotkey" type="button">恢复默认</button>
+            </div>
+            <p id="show-window-hotkey-help" class="hotkey-help"><i class="fas fa-info-circle"></i> 点击输入框，然后按下新的组合键</p>
+          </div>
+        </div>
+        
+        <!-- 环境配置 -->
+        <div class="settings-section settings-environment mb-6" data-settings-section="environment">
+          <h4 class="text-md font-medium text-dark mb-3 flex items-center">
+            <i class="fas fa-code mr-2 text-primary"></i> 环境配置
+          </h4>
+
+          <!-- 便携武器根目录 -->
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-dark-2 mb-1">武器根目录 <code>${TOOLS_ROOT}</code></label>
+            <div class="flex space-x-2">
+              <input type="text" id="tools-root" oninput="renderToolsRootHelp()" class="flex-grow px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom" placeholder="留空时自动检测 Tools 目录">
+              <button type="button" onclick="browseToolsRoot()" class="px-3 py-2 border border-light-2 rounded-lg hover:bg-light-1 transition-custom" title="选择武器根目录">
+                <i class="fas fa-folder-open"></i>
+              </button>
+              <button type="button" onclick="resetToolsRoot()" class="px-3 py-2 border border-light-2 rounded-lg hover:bg-light-1 transition-custom" title="恢复自动检测">
+                <i class="fas fa-undo"></i>
+              </button>
+            </div>
+            <p id="tools-root-help" class="text-xs text-light-3 mt-1">正在读取武器目录…</p>
+          </div>
+          
+          <!-- Python 路径设置 -->
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-dark-2 mb-1">Python 路径</label>
+            <div class="flex space-x-2">
+              <input type="text" id="python-path" class="flex-grow px-3 py-2 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom" placeholder="输入 Python 可执行文件路径">
+              <button onclick="browsePath('file')" class="px-3 py-2 border border-light-2 rounded-lg hover:bg-light-1 transition-custom">
+                <i class="fas fa-folder-open"></i>
+              </button>
+            </div>
+            <p class="text-xs text-light-3 mt-1">配套目录中的路径会自动保存为 <code>${TOOLS_ROOT}</code>，整套武器库换盘后无需修改</p>
+          </div>
+          
+          <!-- Java 环境管理 -->
+          <div class="mb-4">
+            <div class="flex justify-between items-center mb-2">
+            <label class="block text-sm font-medium text-dark-2">Java 环境管理</label>
+            <button onclick="addJavaEnvironment()" class="text-primary hover:text-primary/80 transition-custom">
+                <i class="fas fa-plus hover:bg-primary/10 p-1 rounded-full transition-custom"></i>
+              </button>
+          </div>
+            <div id="java-environments-list" class="space-y-3">
+              <!-- Java 环境列表将在这里动态生成 -->
+            </div>
+            <p id="no-java-environments" class="text-xs text-light-3 mt-2">
+              未配置 Java 环境，添加至少一个 Java 环境以便为武器选择版本
+            </p>
+            <p class="text-xs text-light-3 mt-1">
+              提示：至少要有一个默认环境；Tools 内的 Java 路径会自动转为便携路径
+            </p>
+          </div>
+        </div>
+
+        <!-- AI 接入（MCP 服务） -->
+        <div class="settings-section mb-6" data-settings-section="mcp">
+          <h4 class="text-md font-medium text-dark mb-3 flex items-center">
+            <i class="fas fa-robot mr-2 text-primary"></i> AI 接入（MCP 服务）
+          </h4>
+          <div class="mcp-panel">
+            <div class="mcp-panel-top">
+              <div class="mcp-panel-copy">
+                <strong>允许 AI 读取并运行武器</strong>
+                <p>开启后在本机启动 MCP 服务，AI 可查询武器、运行武器，也能扫描文件夹批量增删改武器。</p>
+              </div>
+              <label class="mcp-switch" title="一键开关 MCP 服务">
+                <input type="checkbox" id="mcp-enabled">
+                <span class="mcp-switch-track"><span class="mcp-switch-thumb"></span></span>
+              </label>
+            </div>
+            <div class="mcp-endpoint">
+              <span class="mcp-status-dot" id="mcp-status-dot"></span>
+              <span id="mcp-status-text">未启动</span>
+              <code id="mcp-endpoint">http://127.0.0.1:47114/mcp</code>
+              <button type="button" id="mcp-copy-btn" class="mcp-copy-btn" title="复制地址">
+                <i class="fas fa-copy"></i>
+              </button>
+            </div>
+            <p class="mcp-hint">在 MCP 客户端中新增一个 HTTP 类型服务，地址填上面的 URL 即可。所有请求都限制在本机 127.0.0.1。</p>
+          </div>
+        </div>
+
+        <!-- 备份与恢复 -->
+        <div class="settings-section settings-backup mb-6" data-settings-section="backup">
+          <div class="backup-heading">
+            <div>
+              <h4><i class="fas fa-database"></i> 配置备份与恢复</h4>
+              <p>恢复前会自动保存当前配置，避免误操作造成数据丢失。</p>
+            </div>
+            <button id="create-config-backup" type="button"><i class="fas fa-plus"></i> 立即备份</button>
+          </div>
+          <div id="backup-list" class="backup-list"></div>
+          <div id="backup-empty" class="backup-empty hidden"><i class="fas fa-archive"></i><strong>暂无可用备份</strong><span>点击“立即备份”保存当前武器配置</span></div>
+        </div>
+        <div class="settings-section mb-6" data-settings-section="about">
+          <h4 class="text-md font-medium text-dark mb-3 flex items-center">
+            <i class="fas fa-circle-info mr-2 text-primary"></i> 关于 Plutox AI
+          </h4>
+          <div class="about-card">
+            <div class="about-head">
+              <img src="icons/brand-sigil.png" alt="Plutox AI" class="about-icon">
+              <div>
+                <strong>Plutox AI</strong>
+                <small>本地单机版</small>
+              </div>
+            </div>
+            <p>集成本地安全检测、信息收集、载荷生成与云安全检测共 18 类内置能力。</p>
+            <p>用途仅限已获得合法授权的安全测试、教学与研究。</p>
+            <ol class="about-terms">
+              <li>本工具禁止进行未授权商业用途，禁止二次开发后进行未授权商业用途。</li>
+              <li>本工具仅面向合法授权的企业安全建设行为，在使用本工具进行检测时，您应确保该行为符合当地的法律法规，并且已经取得了足够的授权。</li>
+              <li>如您在使用本工具的过程中存在任何非法行为，您需自行承担相应后果，我们将不承担任何法律及连带责任。</li>
+              <li>在安装并使用本工具前，请务必审慎阅读、充分理解各条款内容，并接受本协议所有条款，否则，请不要使用本工具。您的使用行为或者您以其他任何明示或者默示方式表示接受本协议的，即视为您已阅读并同意本协议的约束。</li>
+            </ol>
+          </div>
+        </div>
+        </div>
+      </div>
+      
+      <!-- 固定的底部按钮区域 -->
+      <div class="settings-footer border-t border-light-2 p-3">
+        <div class="flex justify-end space-x-3">
+          <button onclick="closeSettingsModal()" class="px-4 py-2 border border-light-2 rounded-lg hover:bg-light-1 transition-custom">取消</button>
+          <button onclick="saveSettings()" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-custom">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="js/api.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/categories.js"></script>
+  <script src="js/diagnostics.js"></script>
+  <script src="js/backups.js"></script>
+  <script src="js/items.js"></script>
+  <script src="js/knowledge-seed.js"></script>
+  <script src="js/builtin-seed.js"></script>
+  <script src="js/knowledge.js"></script>
+  <script src="js/builtin.js"></script>
+  <script src="js/workspace.js"></script>
+  <script src="js/logs.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/theme.js"></script>
+  
+</body>
+</html>

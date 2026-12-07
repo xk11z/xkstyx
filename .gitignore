@@ -1,0 +1,44 @@
+# 构建产物
+**/bin/
+**/obj/
+dist/
+decompile-temp/
+
+# 运行数据
+config.db
+logs/
+backups/
+.restore-backup/
+data/
+
+# 前端依赖
+**/node_modules/
+
+# 便携工具链
+.tools/
+
+# 本地打包与备份目录
+plutoxai-package-*/
+
+# 任务文档、本地测试物与临时截图
+.trae/
+app/
+.screenshots/
+
+# 第三方参考源码（仅本地研究，不纳入仓库）
+Packer-Fuzzer-master/
+jaysenwxapkg-master/
+
+# Python 遗留
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# IDE 本地文件
+.vs/
+.idea/
+*.user
+*.suo

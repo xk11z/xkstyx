@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>xkstyx</AssemblyName>
+    <RootNamespace>PlutoxShell</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\resources\app.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- 单文件发布不携带依赖的 XML 文档。 -->
+    <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.*" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.*" />
+    <PackageReference Include="SSH.NET" Version="2026.0.1" />
+    <PackageReference Include="MySqlConnector" Version="3.0.0" />
+    <PackageReference Include="MongoDB.Driver" Version="2.28.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+    <PackageReference Include="System.DirectoryServices.AccountManagement" Version="8.0.0" />
+  </ItemGroup>
+
+  <!-- 测试工程直接引用程序集时访问原生内部类型。 -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>PlutoxShell.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <!-- 原生扫描仅嵌入字典、指纹和模板等纯数据，不嵌入任何可执行脚本。 -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\assets\config\dic\**\*.txt"
+                      LogicalName="native/dic/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\assets\config\cms\**\*.json;..\assets\config\cms\**\*.txt"
+                      LogicalName="native/cms/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\assets\config\data\*.json"
+                      LogicalName="native/data/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\assets\config\user-agents.txt"
+                      LogicalName="native/user-agents.txt" />
+    <EmbeddedResource Include="..\assets\config\jwt\passwords.txt"
+                      LogicalName="native/jwt/passwords.txt" />
+    <EmbeddedResource Include="..\assets\config\socialdict\**\*"
+                      LogicalName="native/socialdict/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\assets\config\uploadscan\**\*"
+                      Exclude="..\assets\**\*.py;..\assets\**\*.pyc;..\assets\**\__pycache__\**\*"
+                      LogicalName="native/uploadscan/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\assets\config\vuln\weakcheck\*.txt"
+                      LogicalName="native/vuln/weakcheck/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- 内置 JADX（Apache-2.0）：随发布目录输出，供 APK 深度反编译使用 -->
+  <ItemGroup>
+    <Content Include="Tools\jadx\**\*"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+  <!-- 所有界面资源嵌入 exe，发布后只需拷贝单个可执行文件 -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\frontend\index.html" LogicalName="wwwroot/index.html" />
+    <EmbeddedResource Include="..\frontend\floating.html" LogicalName="wwwroot/floating.html" />
+    <EmbeddedResource Include="..\frontend\public\**\*"
+                      Exclude="..\frontend\public\node_modules\**\*"
+                      LogicalName="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
